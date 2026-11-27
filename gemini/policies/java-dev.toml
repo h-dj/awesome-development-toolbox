@@ -1,0 +1,102 @@
+# ==========================================
+# 1. 高危命令直接拦截（最高优先级：900+）
+# ==========================================
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = [
+    "rm -rf",
+    "sudo",
+    "mvn deploy",
+    "mvn release:prepare",
+    "mvn release:perform",
+    "./mvnw deploy",
+    "./mvnw release:prepare",
+    "./mvnw release:perform",
+    "git reset --hard",
+    "git clean -fd"
+]
+decision = "deny"
+deny_message = "安全策略已拦截高危系统/发布/重置命令。"
+priority = 920
+
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^(\\.\\/)?git\\s+push\\b.*(--force|-f\\b)"
+decision = "deny"
+deny_message = "安全策略禁止执行 git push --force（-f）。"
+priority = 950
+
+# ==========================================
+# 2. Maven 核心允许命令（优先级：200）
+# ==========================================
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = [
+    "mvn clean",
+    "mvn compile",
+    "mvn test-compile",
+    "mvn package",
+    "mvn clean package",
+    "mvn test",
+    "mvn verify",
+    "mvn install",
+    "mvn clean install",
+    "mvn dependency:tree",
+    "mvn jacoco:report",
+    "mvn jacoco:check",
+    "mvn test jacoco:report",
+    "mvn clean test jacoco:report",
+    "mvn surefire-report:report",
+    "mvn failsafe:integration-test",
+    "./mvnw clean",
+    "./mvnw compile",
+    "./mvnw test-compile",
+    "./mvnw package",
+    "./mvnw clean package",
+    "./mvnw test",
+    "./mvnw verify",
+    "./mvnw install",
+    "./mvnw clean install",
+    "./mvnw jacoco:report",
+    "./mvnw jacoco:check",
+    "./mvnw test jacoco:report",
+    "./mvnw clean test jacoco:report"
+]
+decision = "allow"
+priority = 200
+
+# 单个单元测试与集成测试正则放行（优先级：200）
+[[rule]]
+toolName = "run_shell_command"
+commandRegex = "^(\\.\\/)?mvn\\b.*-(Dtest|Dit\\.test)=[^\\s]+"
+decision = "allow"
+priority = 200
+
+# ==========================================
+# 3. 安全只读与版本查询命令自动放行（优先级：150）
+# ==========================================
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = [
+    "git status",
+    "git log",
+    "git diff",
+    "git branch",
+    "git show",
+    "mvn -v",
+    "./mvnw -v",
+    "java -version",
+    "javac -version",
+    "pwd",
+    "ls"
+]
+decision = "allow"
+priority = 150
+
+# ==========================================
+# 4. 其余所有 Shell 命令交由用户确认（兜底：100）
+# ==========================================
+[[rule]]
+toolName = "run_shell_command"
+decision = "ask_user"
+priority = 100

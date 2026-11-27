@@ -1,0 +1,102 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ibm-mq-2-secret
+  namespace: dev
+type: Opaque
+stringData:
+  MQ_APP_PASSWORD: "123456"
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ibm-mq-2-pvc
+  namespace: dev
+spec:
+  storageClassName: "nfs-local"
+  accessModes:
+    - ReadWriteOnce
+
+  resources:
+    requests:
+      storage: 5Gi
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ibm-mq-2
+  namespace: dev
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: ibm-mq-2
+
+  template:
+    metadata:
+      labels:
+        app: ibm-mq-2
+
+    spec:
+      containers:
+
+        - name: ibm-mq-2
+
+          image: txv70/ibm-messaging:9.3.2.0-r2
+
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 1414
+            - containerPort: 9443
+
+          env:
+            - name: LICENSE
+              value: accept
+
+            - name: MQ_QMGR_NAME
+              value: QM2
+
+            - name: MQ_APP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ibm-mq-2-secret
+                  key: MQ_APP_PASSWORD
+
+          volumeMounts:
+            - name: mq-data
+              mountPath: /mnt/mqm
+
+      volumes:
+        - name: mq-data
+          persistentVolumeClaim:
+            claimName: ibm-mq-2-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ibm-mq-2
+  namespace: dev
+
+spec:
+  type: NodePort
+
+  selector:
+    app: ibm-mq-2
+
+  ports:
+
+    - name: mq
+      port: 1414
+      targetPort: 1414
+      nodePort: 31415
+
+    - name: web
+      port: 9443
+      targetPort: 9443
+      nodePort: 32444

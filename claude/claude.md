@@ -14,4 +14,5 @@
 ```
 
 ## 参考
-- https://github.com/shinpr/claude-code-workflows
+- statusline https://github.com/horizonwing/claude-code-statusline-pro-aicodeditor
+- https://github.com/lucasastorian/llmwiki

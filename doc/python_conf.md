@@ -51,7 +51,7 @@ pyenv -v
 #pyenv install 3.9.0 
 
 #使用别名安装
-pyInstall 3.9.0
+pyInstall 3.12
 ```
 
 ### pip 源配置

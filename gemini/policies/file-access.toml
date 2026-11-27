@@ -1,0 +1,14 @@
+# 1. 高优先级拒绝：禁止通过 read_file 读取敏感凭证/密钥/环境变量文件
+[[rule]]
+toolName = "read_file"
+commandRegex = "(^|[\\\\/])(\\.env(\\..+)?|.*\\.(pem|key|p12|pfx|jks|keystore))$"
+decision = "deny"
+deny_message = "安全策略禁止读取敏感环境变量或密钥/证书文件。"
+priority = 900
+
+# 2. 放行常见覆盖率报告与分析文件（如 JaCoCo / coverage 报告与 XML/CSV/HTML 等）
+[[rule]]
+toolName = "read_file"
+commandRegex = "(^|[\\\\/])(jacoco|coverage)([\\\\/].*|\\.(xml|csv|json|html|exec))$"
+decision = "allow"
+priority = 300

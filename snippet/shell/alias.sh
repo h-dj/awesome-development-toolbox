@@ -10,8 +10,8 @@ function setProxy() {
     echo "setProxy: On/off, default off"
 
     if [ "$1" == "On" ];then
-      export http_proxy=http://192.168.8.7:7899
-      export https_proxy=http://192.168.8.7:7899
+      export http_proxy=http://192.168.8.9:7890
+      export https_proxy=http://192.168.8.9:7890
     else
       unset http_proxy
       unset https_proxy
